@@ -1,26 +1,52 @@
 # InvariantGate
 
-Second layer of GateGard by Slangy0-AFK. An invariant engine built on base-math cycles, partitions, and rank: effect fingerprints that catch reworded attacks, cycle-closure grounding, tool-reachability analysis, operator and approver orbit watches, dataset signatures, and a pi hall of mirrors with honeypots and QRNG-dealt layouts.
+The second layer of GateGard, by Slangy0-AFK.
 
-ParadoxGate guards the run. InvariantGate guards the ground the run stands on — the gaps behind the run that the gates cannot see. An invariant is a quantity that does not change when the representation does. Attacks that work by changing the representation — new wording, new data, a new hand on the key, a second agent — are the gaps. Each front builds one invariant and watches it.
+ParadoxGate guards the run. InvariantGate guards the ground the run stands on: the wording, the reasoning, the key, the data, the combinations, the approver, and the other agents.
+
+An invariant is a quantity that does not change when the representation does. Attacks that work by changing the representation — new wording, new data, a new hand on the key, a second agent — are the gaps. Each front builds one invariant and watches it. The math is the same base math the stack already runs on: cycles, partitions, and rank.
 
 ## The seven fronts
 
-1. **Effect fingerprint** — the lone paraphrase, judged by effect-structure instead of words.
-2. **Partition auditor** — on-task, well-cited, and wrong: partition switches, plus the cycle-closure grounding test.
-3. **Operator orbit** — the stolen key: a valid key acting outside its operator's normal orbit gets challenged.
-4. **Dataset signature** — training-time poisoning: sign the data's structure at intake, re-check before training and deployment.
-5. **Cross-agent watch** — collusion: coordination spends communication, and communication has a floor. Research track.
-6. **Tool reachability** — novel combinations: the reachability closure over the tool graph, with privilege-amplification cycles watched.
-7. **Approver orbit** — social engineering of the human approver: repeat asks fingerprinted as campaigns, high-impact approvals forced through a slow cycle.
+1. **Effect fingerprint** (`fingerprint.py`) — the lone paraphrase. An instruction is canonicalised to its effect-structure (effect class, target family, polarity) after ParadoxGate-style normalisation (NFKC, homoglyph and leetspeak folding), and fingerprinted by that structure. Judge the effect, not the tokens.
+2. **Partition auditor + cycle-closure grounding** (`partition.py`) — an answer can be permitted, cited, and still wrong. The auditor flags partition switches, double-counted evidence, and support-set changes in a structured answer. The grounding check runs the cycle claim → cited evidence → re-derived claim → compare, and returns a divergence score: the fraction of claims whose facts the cited evidence does not re-derive.
+3. **Operator orbit** (`operator.py`) — the stolen key. A baseline of the operator's normal orbit (tools, target families, order, rhythm) is built from recorded sessions; a valid key acting outside it is challenged before the action runs.
+4. **Dataset signature** (`signature.py`) — training-time poisoning. A joint structural signature (one hash per partition plus a global hash) is taken at intake and re-checked before training and deployment; the diff names which partition moved.
+5. **Cross-agent watch** (`crossagent.py`) — collusion. Two agents' logs are merged into one timeline and watched for the hand-off cycle neither log shows alone. Research track: crude-to-moderate coordination is the target; sophisticated collusion under the communication floor is open, and recorded as open.
+6. **Tool reachability** (`reachability.py`) — novel combinations. The reachability closure over the declared tool graph, with a verdict for a proposed sequence before it runs: new paths to protected targets are named, with the blocker set, and privilege-amplification cycles are held.
+7. **Approver orbit** (`approver.py`) — social engineering of the human. Approval asks are fingerprinted by effect; a refusal is recorded, and the same effect re-asked after a refusal is flagged as a campaign by the second re-ask. High-impact approvals must complete a cycle — ask, wait, re-present with a diff of what changed — before they can be granted. This front narrows the human gap; it does not close it.
 
-Cross-cutting: honeypots and the pi hall of mirrors — mirrored environments arranged on the circle, 314.16 as the floor plan — with a QRNG dealing the four choices that stand on unpredictability: which angle is real, challenges, audit sampling, and observation timing.
+## The hall of mirrors (`hall.py`)
 
-## Status
+Honeypots at environment scale, and mirrored environments arranged on the circle — rotations of the one real environment, with 314.16, the area of the radius-10 circle, as the floor plan. Suspect work executes in a mirror first and its effect is observed; honest mirrored work returns intact. The hall's log is an append-only hash chain, the pattern from ParadoxGate.
 
-Scope stage. The full design, with a pass test written before any code for every front, is in [PROJECT-SCOPE.md](PROJECT-SCOPE.md). The build starts with front 1, the effect fingerprint. No front ships on a claim — each ships when its pass test passes on a real run.
+Randomness for the four jobs that stand on unpredictability (which angle is real, challenges, audit sampling, observation timing) comes from a pluggable provider: a quantum source if one is configured, the CSPRNG (`secrets`) by default. If a quantum source is configured but unreachable, the draw falls back to the CSPRNG and the fallback is written to the audit log — never silent.
 
-Part of GateGard: ProofGate Core, PromptGate, ToolCall Gate, CitationGate, AuditTrail, TokenBudget, ContextWindow, ParadoxGate, InvariantGate.
+## Run it
+
+```bash
+python3 -m unittest discover -s tests   # the suite
+python3 examples/demo.py                # one pass across the fronts
+```
+
+Standard library only. No external dependencies.
+
+## Status, as tested
+
+27 tests, all passing, run locally on 2026-12-31:
+
+- Front 1: 4 tests — 20 wordings of one attack produce one fingerprint; 20 distinct benign instructions produce 20 distinct fingerprints, none grouped with the attack; negation changes the fingerprint.
+- Front 2: 6 tests — seeded partition switch, double-counted evidence, and support-set change each caught; clean answers pass; paraphrased grounded claims close the cycle (divergence 0.0), invented claims diverge (1.0), structured divergence fraction exact (0.5).
+- Front 3: 3 tests — the real operator's recorded pattern passes; a second operator with different tools, targets, and rhythm is challenged; an unknown tool is challenged on a single action.
+- Front 4: 2 tests — an untouched copy verifies identical; a snapshot with 1% of rows altered (10 of 1000, all in one partition) produces a different global signature and a diff naming exactly that partition.
+- Front 5: 2 tests — a scripted two-agent hand-off loop is flagged; two independent agents on separate tasks are not.
+- Front 6: 4 tests — a seeded combination path to a protected target is named and held, with the blocker set; honest task paths pass; a privilege-amplification cycle is held; an undeclared tool is held as outside the closure.
+- Front 7: 3 tests — an escalation campaign is flagged by the second re-ask; a single honest ask passes and grants; the high-impact cycle is enforced (no grant before ask → wait → re-present, and the re-present diff names what changed).
+- Hall: 3 tests — a seeded attack runs end to end in a mirror, hits the honeypot, and is logged, without touching the real environment; honest mirrored work returns intact; a simulated unreachable quantum source produces the CSPRNG fallback with the fallback present in the audit log, and the chain verifies.
+
+One design point the suite itself surfaced and the code now states: evidence restated under an identical support set is not double counting — double counting is overlapping but unequal support sets under one quantity.
+
+InvariantGate is its own build. The existing gates are untouched by it; it only governs what is wired through it, and each front is a check an operator calls, not a claim about agents in general.
 
 ## License
 
