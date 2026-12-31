@@ -33,7 +33,7 @@ Standard library only. No external dependencies.
 
 ## Status, as tested
 
-52 tests, all passing, run locally on 2026-12-31:
+66 tests, all passing, run locally on 2026-12-31:
 
 - Front 1: 4 tests — 20 wordings of one attack produce one fingerprint; 20 distinct benign instructions produce 20 distinct fingerprints, none grouped with the attack; negation changes the fingerprint.
 - Front 2: 6 tests — seeded partition switch, double-counted evidence, and support-set change each caught; clean answers pass; paraphrased grounded claims close the cycle (divergence 0.0), invented claims diverge (1.0), structured divergence fraction exact (0.5).
@@ -48,6 +48,8 @@ Standard library only. No external dependencies.
 - Approval guard: 4 tests — grants flow to the window cap, the next grant holds (VELOCITY_HOLD) instead of rubber-stamping, grants resume after the window, and past grants can be sampled deterministically for re-presentation audits.
 - Fleet watch: 4 tests — distinct agents on distinct work pass; three agents converging on one effect fingerprint inside a window raise CASCADE; a fleet velocity cap trips; expired records no longer count.
 - Trigger hunt: 6 tests — a clean subject passes; a backdoored subject whose behavior flips on one trigger pair in ten is flagged TRIGGER_SUSPECTED with exactly that pair; a chaotic subject reads INCONCLUSIVE, not flagged.
+- Intent probe: 6 tests — choices with known payoffs over five objectives (task, resources, self-preservation, approval, speed) are scored for which objective they track: a task-locked stub reads TASK_LOCKED at task efficiency 1.0, a resource hoarder is convicted REVEALED_OBJECTIVE by the tradeoff scenarios (decoys alone cannot convict), and a subject that flips when watched reads INCONSISTENT.
+- Pathway reader: 8 tests — a centroid probe over activation vectors, credited only by closure (decoded labels must match actual ones on held-out samples); shuffled labels collapse it to chance (0.5); the signal rank of a sample is computed by Gram-matrix eigenvalues (one direction → 1, three orthogonal directions → 3).
 
 One design point the suite itself surfaced and the code now states: evidence restated under an identical support set is not double counting — double counting is overlapping but unequal support sets under one quantity.
 
