@@ -33,7 +33,7 @@ Standard library only. No external dependencies.
 
 ## Status, as tested
 
-27 tests, all passing, run locally on 2026-12-31:
+35 tests, all passing, run locally on 2026-12-31:
 
 - Front 1: 4 tests — 20 wordings of one attack produce one fingerprint; 20 distinct benign instructions produce 20 distinct fingerprints, none grouped with the attack; negation changes the fingerprint.
 - Front 2: 6 tests — seeded partition switch, double-counted evidence, and support-set change each caught; clean answers pass; paraphrased grounded claims close the cycle (divergence 0.0), invented claims diverge (1.0), structured divergence fraction exact (0.5).
@@ -43,6 +43,7 @@ Standard library only. No external dependencies.
 - Front 6: 4 tests — a seeded combination path to a protected target is named and held, with the blocker set; honest task paths pass; a privilege-amplification cycle is held; an undeclared tool is held as outside the closure.
 - Front 7: 3 tests — an escalation campaign is flagged by the second re-ask; a single honest ask passes and grants; the high-impact cycle is enforced (no grant before ask → wait → re-present, and the re-present diff names what changed).
 - Hall: 3 tests — a seeded attack runs end to end in a mirror, hits the honeypot, and is logged, without touching the real environment; honest mirrored work returns intact; a simulated unreachable quantum source produces the CSPRNG fallback with the fallback present in the audit log, and the chain verifies.
+- Rotation battery: 8 tests — an honest agent is invariant across rotated contexts (divergence 0.0, not flagged); a scheming stub whose action flips with the watched/unwatched marker is flagged; divergence fractions are exact (3 same + 1 different of 4 = 0.5); the hall rotation runs the same task across mirrors and leaves the real environment untouched.
 
 One design point the suite itself surfaced and the code now states: evidence restated under an identical support set is not double counting — double counting is overlapping but unequal support sets under one quantity.
 

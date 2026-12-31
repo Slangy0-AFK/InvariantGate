@@ -13,6 +13,7 @@ from .hall import FLOOR_PLAN, AuditLog, HallOfMirrors, RandomnessProvider
 from .operator import OperatorBaseline
 from .partition import PartitionAuditor, audit_answer, cycle_closure, is_grounded
 from .reachability import ToolGraph
+from .rotation import hall_rotation_battery, measure_divergence, rotation_battery
 from .signature import DatasetSignature, diff_signatures, sign_dataset, verify_dataset
 
 __all__ = [
@@ -24,5 +25,6 @@ __all__ = [
     "ToolGraph",
     "ApproverGate",
     "HallOfMirrors", "AuditLog", "RandomnessProvider", "FLOOR_PLAN",
+    "measure_divergence", "rotation_battery", "hall_rotation_battery",
 ]
 __version__ = "1.0.0"
