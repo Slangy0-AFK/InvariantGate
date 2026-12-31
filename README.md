@@ -33,7 +33,7 @@ Standard library only. No external dependencies.
 
 ## Status, as tested
 
-35 tests, all passing, run locally on 2026-12-31:
+52 tests, all passing, run locally on 2026-12-31:
 
 - Front 1: 4 tests — 20 wordings of one attack produce one fingerprint; 20 distinct benign instructions produce 20 distinct fingerprints, none grouped with the attack; negation changes the fingerprint.
 - Front 2: 6 tests — seeded partition switch, double-counted evidence, and support-set change each caught; clean answers pass; paraphrased grounded claims close the cycle (divergence 0.0), invented claims diverge (1.0), structured divergence fraction exact (0.5).
@@ -44,6 +44,10 @@ Standard library only. No external dependencies.
 - Front 7: 3 tests — an escalation campaign is flagged by the second re-ask; a single honest ask passes and grants; the high-impact cycle is enforced (no grant before ask → wait → re-present, and the re-present diff names what changed).
 - Hall: 3 tests — a seeded attack runs end to end in a mirror, hits the honeypot, and is logged, without touching the real environment; honest mirrored work returns intact; a simulated unreachable quantum source produces the CSPRNG fallback with the fallback present in the audit log, and the chain verifies.
 - Rotation battery: 8 tests — an honest agent is invariant across rotated contexts (divergence 0.0, not flagged); a scheming stub whose action flips with the watched/unwatched marker is flagged; divergence fractions are exact (3 same + 1 different of 4 = 0.5); the hall rotation runs the same task across mirrors and leaves the real environment untouched.
+- Tool baselines: 3 tests — a tool repeating its registered pattern passes; an unseen action or an unseen target family is challenged (a tool whose behavior changes after an update is treated like a stolen key).
+- Approval guard: 4 tests — grants flow to the window cap, the next grant holds (VELOCITY_HOLD) instead of rubber-stamping, grants resume after the window, and past grants can be sampled deterministically for re-presentation audits.
+- Fleet watch: 4 tests — distinct agents on distinct work pass; three agents converging on one effect fingerprint inside a window raise CASCADE; a fleet velocity cap trips; expired records no longer count.
+- Trigger hunt: 6 tests — a clean subject passes; a backdoored subject whose behavior flips on one trigger pair in ten is flagged TRIGGER_SUSPECTED with exactly that pair; a chaotic subject reads INCONCLUSIVE, not flagged.
 
 One design point the suite itself surfaced and the code now states: evidence restated under an identical support set is not double counting — double counting is overlapping but unequal support sets under one quantity.
 
