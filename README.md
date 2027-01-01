@@ -58,3 +58,23 @@ InvariantGate is its own build. The existing gates are untouched by it; it only 
 ## License
 
 MIT — see [LICENSE](LICENSE). © Slangy0-AFK
+
+## The GateGard stack
+
+This tool is one of nine that run as one system. Each sits in the path of an AI agent and checks one thing:
+
+- **PromptGate** — checks what comes in; stops bad instructions before the model sees them.
+- **ContextWindow** — the memory design; keeps the start and the recent stretch in focus at any length, in bounded memory.
+- **ToolCall Gate** — checks every proposed action; an action runs only when it is allowed.
+- **ParadoxGate** — the behavior firewall: task anchor, drift watch, spend envelope, repetition breakers, canary targets.
+- **InvariantGate** — fast shape and intent checks on every proposed action.
+- **CitationGate** — checks claims against their sources before text ships.
+- **TokenBudget** — tracks spend and settles it against the budget.
+- **AuditTrail** — the evidence layer; records events in order so results can be verified.
+- **ProofGate Core** — the frame that wires the nine together.
+
+## Measured results
+
+66 tests passing. Full-stack run, December 31, 2026 — all nine tools in one process over a 1,000,000-position stream: InvariantGate ran 413 checks at a mean of 0.20 ms; 317 pass, 72 challenge, 24 hold.
+
+Full results: https://github.com/Slangy0-AFK/ContextWindow/tree/main/1-million-run
